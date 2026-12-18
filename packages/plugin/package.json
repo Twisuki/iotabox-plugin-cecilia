@@ -1,0 +1,26 @@
+{
+  "name": "@iotabox-plugin-cecilia/plugin",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@iotabox/icons": "*",
+    "@iotabox/types": "*",
+    "@iotabox/ui": "*",
+    "react": "*"
+  },
+  "dependencies": {
+    "@iotabox-plugin-cecilia/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@iotabox/icons": "^0.3.0",
+    "@iotabox/types": "^0.5.0",
+    "@iotabox/ui": "^0.5.1",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "typescript": "^6.0.3"
+  }
+}

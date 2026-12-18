@@ -1,0 +1,50 @@
+{
+  "name": "iotabox-plugin-cecilia",
+  "type": "module",
+  "private": true,
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.24.0",
+      "onFail": "error"
+    }
+  },
+  "description": "iotabox 的 QQ 插件, 基于 Cecilia 账号服务端",
+  "author": {
+    "name": "Twisuki",
+    "url": "https://github.com/Twisuki"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/Twisuki/iotabox-plugin-cecilia#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Twisuki/iotabox-plugin-cecilia.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Twisuki/iotabox-plugin-cecilia/issues"
+  },
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "fix": "eslint . --fix",
+    "check": "pnpm -r --if-present check",
+    "build": "pnpm -r --if-present build",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint-react/eslint-plugin": "^5.30.8",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-format": "^2.0.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "husky": "^9.1.7",
+    "jiti": "^2.7.0",
+    "typescript": "^6.0.3"
+  }
+}

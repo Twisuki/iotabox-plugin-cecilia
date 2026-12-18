@@ -1,0 +1,22 @@
+{
+  "id": "qq",
+  "name": "QQ",
+  "version": "0.0.0",
+  "hostApi": "^0.5.0",
+  "entry": "index.js",
+  "ui": true,
+  "multiInstance": false,
+  "capabilities": [
+    "fs:data",
+    "net:http",
+    "net:ws",
+    "notify",
+    "process:exec",
+    "process:spawn",
+    "store:instance",
+    "store:plugin",
+    "toast",
+    "ui:control"
+  ],
+  "icon": "content.message"
+}
