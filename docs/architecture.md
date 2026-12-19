@@ -56,9 +56,8 @@ QQ 服务器 (需要 Lagrange V2 签名服务)
 ## 协议与传输
 
 - 外部边界定为 gateway 的 WS/JSON + HTTP 媒体端点, 插件不直接接触 Cecilia 的 h2c + CBOR 协议.
-- gateway 如何对接 Cecilia 账号服务端未最终定:
-  - 给 Cecilia `packages/server` 加 WS/JSON 端点 (首选, 单进程);
-  - 或官方 daemon 加 Node 连接器 (两个进程, 绑死 `h2ProtocolVersion`).
+- gateway 对接 Cecilia 官方账号服务端: 不修改上游, 在 `packages/gateway/src/cecilia/` 内 vendor 少量 h2/CBOR 客户端代码 (GPL 署名), 通过 HTTP/2 连接 `cecilia-server` 的控制面与 Core RPC.
+- 最小验证脚本: `packages/gateway/src/verify.ts`, 用 `CECILIA_SERVER_ENTRY=<cecilia-server dist/index.mjs> pnpm --filter @iotabox-plugin-cecilia/gateway verify:cecilia` 运行.
 - RPC 形状沿用 Cecilia Core RPC 的 path 与入参, 还是裁剪成插件专用接口, 见任务 `feat/qq` 待定项.
 
 ## 数据与隐私
@@ -76,7 +75,7 @@ QQ 服务器 (需要 Lagrange V2 签名服务)
 
 ## 待定
 
-- gateway 与 Cecilia 服务端的对接方式与 fork 维护方式.
+- Cecilia 账号服务端构建产物的分发方式 (随仓库分发或要求用户自备).
 - WS 协议形状与是否复用 Core RPC 入参.
 - 运行方式: 插件默认拉起, 常驻服务, 或两者都支持.
 - 媒体代理与 silk 解码的实现位置 (当前规划在 gateway).

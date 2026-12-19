@@ -17,4 +17,10 @@ export default antfu({
   rules: {
     "react-refresh/only-export-components": "off",
   },
+}, {
+  files: ["packages/gateway/src/cecilia/**"],
+  rules: {
+    "node/prefer-global/buffer": "off",
+    "ts/no-use-before-define": "off",
+  },
 })

@@ -10,13 +10,15 @@
     }
   },
   "scripts": {
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "verify:cecilia": "jiti src/verify.ts"
   },
   "dependencies": {
     "@iotabox-plugin-cecilia/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "jiti": "^2.7.0",
     "typescript": "^6.0.3"
   }
 }
