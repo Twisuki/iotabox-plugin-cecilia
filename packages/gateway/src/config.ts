@@ -92,8 +92,19 @@ export function parseConfig(argv: string[]): GatewayConfig {
   const mode: GatewayMode = parseMode() ?? (ceciliaEntry ? "managed" : "attach")
   if (mode === "managed" && !ceciliaEntry)
     throw new Error("managed mode requires --cecilia-entry or CECILIA_SERVER_ENTRY")
-  if (mode === "attach" && !ceciliaUrl)
-    throw new Error("attach mode requires --cecilia-url or GATEWAY_CECILIA_URL")
+  if (mode === "attach") {
+    if (!ceciliaUrl)
+      throw new Error("attach mode requires --cecilia-url or GATEWAY_CECILIA_URL")
+    let parsed: URL
+    try {
+      parsed = new URL(ceciliaUrl)
+    }
+    catch {
+      throw new Error(`invalid cecilia url: ${ceciliaUrl}`)
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:")
+      throw new Error(`unsupported cecilia url scheme: ${parsed.protocol}`)
+  }
 
   const logLevelRaw = pick(args, "log-level", "GATEWAY_LOG_LEVEL") ?? "info"
   if (!LOG_LEVELS.has(logLevelRaw as GatewayLogLevel))
