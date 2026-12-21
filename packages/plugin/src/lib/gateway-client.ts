@@ -186,6 +186,25 @@ export class GatewayClient {
   }
 }
 
+export async function waitForGatewayReady(client: GatewayClient, timeoutMs = 20_000): Promise<GatewayStatusPayload> {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    const status = await client.status()
+    const ready = status.mode === "managed"
+      ? status.server.status === "running" && status.client.state === "connected"
+      : status.client.state === "connected"
+    if (ready)
+      return status
+    if (Date.now() >= deadline) {
+      throw new GatewayError(
+        "ETIMEDOUT",
+        `gateway 未就绪 (server=${status.server.status}, client=${status.client.state ?? "none"})`,
+      )
+    }
+    await new Promise<void>(resolve => setTimeout(resolve, 250))
+  }
+}
+
 export async function connectGateway(ctx: Context, session: GatewaySession, options: ConnectGatewayOptions): Promise<GatewayClient> {
   const queued: string[] = []
   let client: GatewayClient | undefined

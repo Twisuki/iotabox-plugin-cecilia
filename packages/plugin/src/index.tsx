@@ -1,14 +1,9 @@
 import type { Context, PluginDefinition } from "@iotabox/types"
 import type { ReactNode } from "react"
-import { Flex, Text } from "@iotabox/ui"
+import { QqApp } from "./components/qq-app"
 
 function Plugin({ ctx }: Readonly<{ ctx: Context }>): ReactNode {
-  return (
-    <Flex direction="column" gap={4}>
-      <Text strong>QQ</Text>
-      <Text size="sm" tone="muted" mono>{ctx.self.id}</Text>
-    </Flex>
-  )
+  return <QqApp ctx={ctx} />
 }
 
 export default {

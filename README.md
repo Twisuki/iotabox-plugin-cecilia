@@ -35,3 +35,12 @@ pnpm --filter @iotabox-plugin-cecilia/gateway package -- --cecilia-repo <Cecilia
 ```
 
 `packages/gateway/release/` 为构建产物目录, 不入库.
+
+插件构建:
+
+```bash
+pnpm --filter @iotabox-plugin-cecilia/plugin build
+```
+
+产物在 `packages/plugin/dist/` (`manifest.json`, `index.js`, `index.css`), 可在 iotabox 插件管理中导入该目录.
+首次打开插件时填写 gateway 入口与 cecilia-server 入口的绝对路径 (指向 `packages/gateway/release/...`), 插件会用 Node 24 拉起 gateway 并自动复用已有实例.

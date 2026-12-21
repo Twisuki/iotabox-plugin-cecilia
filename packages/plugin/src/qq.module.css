@@ -1,0 +1,12 @@
+.page {
+  padding: var(--iotabox-space-5);
+}
+
+.qr {
+  width: 220px;
+  height: 220px;
+  padding: var(--iotabox-space-3);
+  border-radius: var(--iotabox-radius-lg);
+  background: #fff;
+  image-rendering: pixelated;
+}
