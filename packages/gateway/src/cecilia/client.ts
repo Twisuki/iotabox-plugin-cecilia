@@ -1,4 +1,5 @@
 import type { ControlResponse, ControlStateSnapshot, ControlStreamFrame } from "./control"
+import type { H2ClientLogger } from "./h2-client"
 import type { H2CallResponse, H2HealthResponse } from "./h2-protocol"
 import {
   ControlFrameDecoder,
@@ -12,6 +13,7 @@ export interface CeciliaClientOptions {
   token?: string
   appVersion?: string
   rejectUnauthorized?: boolean
+  logger?: H2ClientLogger
 }
 
 export interface CeciliaSubscriptionHandlers {
@@ -32,6 +34,7 @@ export class CeciliaClient {
       token: options.token,
       appVersion: options.appVersion,
       rejectUnauthorized: options.rejectUnauthorized,
+      logger: options.logger,
     })
   }
 
@@ -60,6 +63,10 @@ export class CeciliaClient {
 
   call(type: "query" | "mutation", path: string, input?: unknown): Promise<H2CallResponse> {
     return this.client.call(type, path, input)
+  }
+
+  requestControl<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+    return this.client.requestCbor<T>(method, path, body)
   }
 
   subscribe(path: string, input: unknown, handlers: CeciliaSubscriptionHandlers): () => void {
