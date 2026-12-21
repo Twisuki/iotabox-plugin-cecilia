@@ -22,3 +22,16 @@ pnpm install
 pnpm check
 pnpm lint
 ```
+
+## 构建
+
+```bash
+# gateway 单文件产物: packages/gateway/dist/index.mjs 与 silk.wasm
+pnpm --filter @iotabox-plugin-cecilia/gateway build
+
+# 组装发布目录 release/gateway 与 release/cecilia-server
+# 需先在 Cecilia 仓库执行 pnpm build:server
+pnpm --filter @iotabox-plugin-cecilia/gateway package -- --cecilia-repo <Cecilia 仓库路径>
+```
+
+`packages/gateway/release/` 为构建产物目录, 不入库.

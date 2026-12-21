@@ -70,12 +70,17 @@ QQ 服务器 (需要 Lagrange V2 签名服务)
 ## 构建与分发
 
 - 插件产物: `packages/plugin` 打包为 iotabox 外部插件目录 (`manifest.json`, `index.js`, 可选 `index.css`), react 与 `@iotabox/*` 作为宿主共享模块不打包.
-- gateway 产物: Node 24 可运行产物; 依赖 Cecilia 服务端时打包或随包携带 `@acidify/core`.
+- gateway 产物: `pnpm --filter @iotabox-plugin-cecilia/gateway build` 用 tsdown 打成 `packages/gateway/dist/index.mjs` (内联 ws, silk-wasm 与 shared) 并复制 `silk.wasm`.
+- 发布组装: `pnpm --filter @iotabox-plugin-cecilia/gateway package -- --cecilia-repo <Cecilia 仓库路径>` 生成 `packages/gateway/release/gateway/` 与 `release/cecilia-server/` (`index.mjs` 加 `@acidify/core`, `fflate`, `ws`), 该目录不入库.
 - 运行环境需要 Node 24 (`node:sqlite`); 后续可选择随插件分发 `node.exe` 或要求系统 Node.
+
+## 当前状态
+
+- gateway 已完成 G0 到 G8: 入口/配置/日志, WS/JSON 服务与鉴权, cecilia-server 托管与 attach 模式, 控制面与 Core RPC 桥接, updates 广播, 媒体代理/缓存/silk 解码/分片上传, 单文件构建与发布组装.
+- 插件 UI 与插件侧拉起 gateway, gateway.json 复用/重连逻辑待实现.
 
 ## 待定
 
-- Cecilia 账号服务端构建产物的分发方式 (随仓库分发或要求用户自备).
-- WS 协议形状与是否复用 Core RPC 入参.
-- 运行方式: 插件默认拉起, 常驻服务, 或两者都支持.
-- 媒体代理与 silk 解码的实现位置 (当前规划在 gateway).
+- 插件侧 gateway 复用与 Windows 强杀后的 cecilia 子进程兜底清理.
+- 媒体缓存容量上限与清理策略.
+- 是否随仓库分发 release 产物或由发布流程打包.

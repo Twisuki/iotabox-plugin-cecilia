@@ -139,7 +139,7 @@ export class GatewayWsHub {
   }
 
   private send(socket: WebSocket, message: GatewayMessage): void {
-    if (socket.readyState !== socket.OPEN)
+    if (socket.readyState !== WebSocket.OPEN)
       return
     socket.send(JSON.stringify(encodeBytes(message)))
   }
