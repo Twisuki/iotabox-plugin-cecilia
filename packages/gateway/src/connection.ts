@@ -67,6 +67,7 @@ export class CeciliaConnection {
   private clientError: string | null = null
   private health: H2HealthResponse | null = null
   private unsubscribeControl: (() => void) | undefined
+  private unsubscribeUpdates: (() => void) | undefined
   private unsubscribeState: (() => void) | undefined
   private stopping = false
 
@@ -224,6 +225,17 @@ export class CeciliaConnection {
     this.unsubscribeControl = client.watchControlEvents((frame) => {
       this.emitEvent("control", frame)
     })
+    this.unsubscribeUpdates = client.subscribe("updates", undefined, {
+      onData: update => this.emitEvent("updates", { kind: "data", update }),
+      onReset: () => this.emitEvent("updates", { kind: "reset" }),
+      onStopped: () => this.emitEvent("updates", { kind: "stopped" }),
+      onError: (error) => {
+        this.logger.warn("connection", "updates subscription error", error instanceof Error
+          ? error.message
+          : error)
+        this.emitEvent("updates", { kind: "error", error })
+      },
+    })
     client.start()
     this.emitStatus()
   }
@@ -251,6 +263,8 @@ export class CeciliaConnection {
   private disposeClient(): void {
     this.unsubscribeControl?.()
     this.unsubscribeControl = undefined
+    this.unsubscribeUpdates?.()
+    this.unsubscribeUpdates = undefined
     this.unsubscribeState?.()
     this.unsubscribeState = undefined
     const client = this.client
