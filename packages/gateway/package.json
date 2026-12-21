@@ -11,13 +11,16 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "verify:cecilia": "jiti src/verify.ts"
+    "verify:cecilia": "jiti src/verify.ts",
+    "dev": "jiti src/main.ts"
   },
   "dependencies": {
-    "@iotabox-plugin-cecilia/shared": "workspace:*"
+    "@iotabox-plugin-cecilia/shared": "workspace:*",
+    "ws": "^8.18.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.1",
     "jiti": "^2.7.0",
     "typescript": "^6.0.3"
   }
