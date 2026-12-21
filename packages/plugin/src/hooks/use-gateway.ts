@@ -1,7 +1,7 @@
 import type { GatewayEventChannel } from "@iotabox-plugin-cecilia/shared"
 import type { Context } from "@iotabox/types"
 import type { GatewayClient } from "../lib/gateway-client"
-import type { AccountsState, AccountStatus, AddAccountInput, ControlStateSnapshot, GatewayPaths, GatewayStatusPayload, LoginState, SettingsInput, SettingsView } from "../lib/types"
+import type { AccountsState, AccountStatus, AddAccountInput, ControlStateSnapshot, GatewayPaths, GatewaySession, GatewayStatusPayload, LoginState, SettingsInput, SettingsView } from "../lib/types"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { connectGateway, waitForGatewayReady } from "../lib/gateway-client"
 import { ensureGateway, isAbsoluteEntryPath, loadGatewayPaths, saveGatewayPaths } from "../lib/gateway-process"
@@ -18,7 +18,10 @@ export interface GatewayController {
   control: ControlStateSnapshot | null
   settings: SettingsView | null
   loginState: LoginState | null
+  client: GatewayClient | null
+  session: GatewaySession | null
   logs: string[]
+  subscribe: (listener: (channel: GatewayEventChannel, frame: unknown) => void) => () => void
   submitPaths: (paths: GatewayPaths) => Promise<void>
   retry: () => void
   addAccount: (input: AddAccountInput) => Promise<void>
@@ -51,8 +54,11 @@ export function useGateway(ctx: Context): GatewayController {
   const [control, setControl] = useState<ControlStateSnapshot | null>(null)
   const [settings, setSettings] = useState<SettingsView | null>(null)
   const [loginState, setLoginState] = useState<LoginState | null>(null)
+  const [client, setClient] = useState<GatewayClient | null>(null)
+  const [session, setSession] = useState<GatewaySession | null>(null)
   const [logs, setLogs] = useState<string[]>([])
   const clientRef = useRef<GatewayClient | null>(null)
+  const subscribersRef = useRef(new Set<(channel: GatewayEventChannel, frame: unknown) => void>())
 
   const appendLog = useCallback((line: string): void => {
     setLogs(prev => [
@@ -99,6 +105,14 @@ export function useGateway(ctx: Context): GatewayController {
     }
 
     function handleEvent(channel: GatewayEventChannel, frame: unknown): void {
+      for (const listener of [...subscribersRef.current]) {
+        try {
+          listener(channel, frame)
+        }
+        catch {
+          // Event listener failures must not break the gateway state machine.
+        }
+      }
       if (typeof frame !== "object" || frame === null)
         return
       const record = frame as Record<string, unknown>
@@ -145,7 +159,8 @@ export function useGateway(ctx: Context): GatewayController {
         }, ctx.self.signal)
         if (disposed)
           return
-        const client = await connectGateway(ctx, session, {
+        setSession(session)
+        const connected = await connectGateway(ctx, session, {
           onEvent: (channel, frame) => {
             if (!disposed)
               handleEvent(channel, frame)
@@ -153,19 +168,21 @@ export function useGateway(ctx: Context): GatewayController {
           onClose: (info) => {
             if (disposed)
               return
+            setClient(null)
             setError(`gateway 连接已关闭 (${info.by})`)
             setPhase("error")
           },
         })
         if (disposed) {
-          client.close()
+          connected.close()
           return
         }
-        clientRef.current = client
-        const readyStatus = await waitForGatewayReady(client)
+        clientRef.current = connected
+        setClient(connected)
+        const readyStatus = await waitForGatewayReady(connected)
         if (disposed)
           return
-        await refreshWith(client)
+        await refreshWith(connected)
         if (!disposed) {
           setStatus(readyStatus)
           setPhase("ready")
@@ -184,8 +201,17 @@ export function useGateway(ctx: Context): GatewayController {
       disposed = true
       clientRef.current?.close()
       clientRef.current = null
+      setClient(null)
+      setSession(null)
     }
   }, [ctx, attempt, appendLog, refreshWith])
+
+  const subscribe = useCallback((listener: (channel: GatewayEventChannel, frame: unknown) => void): (() => void) => {
+    subscribersRef.current.add(listener)
+    return () => {
+      subscribersRef.current.delete(listener)
+    }
+  }, [])
 
   const withClient = async <T>(action: (client: GatewayClient) => Promise<T>): Promise<T> => {
     const client = clientRef.current
@@ -251,7 +277,10 @@ export function useGateway(ctx: Context): GatewayController {
     control,
     settings,
     loginState,
+    client,
+    session,
     logs,
+    subscribe,
     submitPaths,
     retry: () => {
       setError(null)

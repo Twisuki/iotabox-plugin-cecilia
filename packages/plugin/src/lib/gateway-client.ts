@@ -1,6 +1,6 @@
 import type { GatewayEventChannel, GatewayRequest } from "@iotabox-plugin-cecilia/shared"
 import type { Context, WsCloseInfo } from "@iotabox/types"
-import type { AddAccountInput, ControlStateSnapshot, GatewaySession, GatewayStatusPayload, SettingsInput, SettingsView } from "./types"
+import type { AddAccountInput, ChatMessage, ControlStateSnapshot, Conversation, GatewaySession, GatewayStatusPayload, MessagePage, OutgoingContentSegment, Peer, SettingsInput, SettingsView } from "./types"
 import { decodeBytes, encodeBytes } from "@iotabox-plugin-cecilia/shared"
 
 const CALL_TIMEOUT_MS = 30_000
@@ -97,6 +97,33 @@ export class GatewayClient {
       type: "mutation",
       path,
       input,
+    })
+  }
+
+  conversations(): Promise<Conversation[]> {
+    return this.coreQuery<Conversation[]>("conversations.list")
+  }
+
+  markRead(peer: Peer): Promise<void> {
+    return this.coreMutation<void>("conversations.markRead", { peer })
+  }
+
+  history(peer: Peer, cursor?: number | null): Promise<MessagePage> {
+    return this.coreQuery<MessagePage>("messages.history", {
+      peer,
+      ...(cursor != null
+        ? { cursor }
+        : {}),
+    })
+  }
+
+  send(peer: Peer, content: OutgoingContentSegment[], reply?: number | null): Promise<ChatMessage> {
+    return this.coreMutation<ChatMessage>("messages.send", {
+      peer,
+      content,
+      ...(reply != null
+        ? { reply }
+        : {}),
     })
   }
 

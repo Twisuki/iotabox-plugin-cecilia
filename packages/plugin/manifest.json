@@ -17,6 +17,5 @@
     "store:plugin",
     "toast",
     "ui:control"
-  ],
-  "icon": "content.message"
+  ]
 }

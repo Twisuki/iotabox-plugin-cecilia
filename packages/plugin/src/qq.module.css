@@ -10,3 +10,214 @@
   background: #fff;
   image-rendering: pixelated;
 }
+
+.workspace {
+  display: grid;
+  grid-template-columns: calc(var(--iotabox-space-unit) * 64) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: var(--iotabox-border-width) solid var(--iotabox-color-border);
+  background: var(--iotabox-color-surface);
+}
+
+.navHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iotabox-space-2);
+  padding: var(--iotabox-space-2) var(--iotabox-space-3);
+  border-bottom: var(--iotabox-border-width) solid var(--iotabox-color-border);
+}
+
+.navBody {
+  flex: 1;
+  min-height: 0;
+  padding: var(--iotabox-space-2);
+}
+
+.navFooter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iotabox-space-2);
+  padding: var(--iotabox-space-2) var(--iotabox-space-3);
+  border-top: var(--iotabox-border-width) solid var(--iotabox-color-border);
+}
+
+.navState {
+  display: flex;
+  justify-content: center;
+  padding: var(--iotabox-space-4);
+}
+
+.conversationList {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--iotabox-space-1) / 2);
+  min-width: 0;
+}
+
+.conversationSide {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.conversationMuted {
+  width: 14px;
+  height: 14px;
+  color: var(--iotabox-color-text-muted);
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--iotabox-radius-full);
+  background: var(--iotabox-color-primary-soft);
+  color: var(--iotabox-color-primary-text);
+  font-size: var(--iotabox-font-size-sm);
+  font-weight: var(--iotabox-font-weight-medium);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.contentHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iotabox-space-3);
+  padding: var(--iotabox-space-3) var(--iotabox-space-4);
+  border-bottom: var(--iotabox-border-width) solid var(--iotabox-color-border);
+}
+
+.transcript {
+  flex: 1;
+  min-height: 0;
+  padding: var(--iotabox-space-4);
+}
+
+.olderHint {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--iotabox-space-2);
+}
+
+.messageList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iotabox-space-3);
+}
+
+.messageRow {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: calc(var(--iotabox-space-1) / 2);
+  max-width: 78%;
+}
+
+.messageRowOutgoing {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.messageMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--iotabox-space-2);
+  padding: 0 var(--iotabox-space-1);
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iotabox-space-1);
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--iotabox-space-2) var(--iotabox-space-3);
+  border-radius: var(--iotabox-radius-lg);
+}
+
+.bubbleIncoming {
+  background: var(--iotabox-color-surface-raised);
+}
+
+.bubbleOutgoing {
+  background: var(--iotabox-color-primary-soft);
+}
+
+.messageText {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mention {
+  color: var(--iotabox-color-primary-text);
+  font-weight: var(--iotabox-font-weight-medium);
+}
+
+.faceText,
+.placeholder {
+  color: var(--iotabox-color-text-muted);
+}
+
+.replyQuote {
+  display: block;
+  margin-bottom: var(--iotabox-space-1);
+  padding: var(--iotabox-space-1) var(--iotabox-space-2);
+  border-left: var(--iotabox-border-width) solid var(--iotabox-color-border-strong);
+  color: var(--iotabox-color-text-muted);
+  font-size: var(--iotabox-font-size-sm);
+  white-space: pre-wrap;
+}
+
+.messageImage {
+  display: block;
+  max-width: 240px;
+  max-height: 240px;
+  border-radius: var(--iotabox-radius-md);
+  object-fit: contain;
+}
+
+.mediaFallback {
+  color: var(--iotabox-color-text-muted);
+  font-size: var(--iotabox-font-size-sm);
+}
+
+.recallNotice {
+  align-self: center;
+  padding: var(--iotabox-space-1);
+  color: var(--iotabox-color-text-muted);
+  font-size: var(--iotabox-font-size-sm);
+}
+
+.composer {
+  flex: none;
+  padding: var(--iotabox-space-3) var(--iotabox-space-4);
+  border-top: var(--iotabox-border-width) solid var(--iotabox-color-border);
+}
+
+.composerInput {
+  flex: 1;
+  min-width: 0;
+}

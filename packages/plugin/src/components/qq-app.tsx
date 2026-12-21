@@ -7,6 +7,7 @@ import { useGateway } from "../hooks/use-gateway"
 import styles from "../qq.module.css"
 import { AccountAddForm } from "./account-add"
 import { AccountSettingsForm } from "./account-settings"
+import { ChatWorkspace } from "./chat-workspace"
 import { GatewaySetup } from "./gateway-setup"
 import { LoginPanel } from "./login-panel"
 
@@ -91,6 +92,19 @@ export function QqApp({ ctx }: Readonly<{ ctx: Context }>): ReactNode {
     finally {
       setBusy(false)
     }
+  }
+
+  if (gateway.phase === "ready" && gateway.client !== null && gateway.session !== null && gateway.loginState?.kind === "online") {
+    return (
+      <ChatWorkspace
+        ctx={ctx}
+        client={gateway.client}
+        session={gateway.session}
+        subscribe={gateway.subscribe}
+        self={gateway.loginState.self}
+        onLogout={() => void run(gateway.logout)}
+      />
+    )
   }
 
   return (
