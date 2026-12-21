@@ -79,3 +79,23 @@ export interface ChatUpdate {
   state?: LoginState
   [key: string]: unknown
 }
+
+export interface GatewayStatusPayload {
+  version: string
+  mode: "managed" | "attach"
+  dataDir: string
+  server: {
+    status: string
+    url: string | null
+    pid: number | null
+    restartAttempt: number
+    lastError: string | null
+  }
+  client: {
+    url: string | null
+    state: string | null
+    health: { appVersion?: string, protocolVersion?: number } | null
+    lastError: string | null
+  }
+  clients?: number
+}
