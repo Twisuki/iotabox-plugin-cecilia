@@ -4,7 +4,7 @@ import type { GatewayClient } from "../lib/gateway-client"
 import type { AccountsState, AccountStatus, AddAccountInput, ControlStateSnapshot, GatewayPaths, GatewayStatusPayload, LoginState, SettingsInput, SettingsView } from "../lib/types"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { connectGateway, waitForGatewayReady } from "../lib/gateway-client"
-import { ensureGateway, loadGatewayPaths, saveGatewayPaths } from "../lib/gateway-process"
+import { ensureGateway, isAbsoluteEntryPath, loadGatewayPaths, saveGatewayPaths } from "../lib/gateway-process"
 
 const LOG_LIMIT = 20
 
@@ -133,7 +133,7 @@ export function useGateway(ctx: Context): GatewayController {
       if (disposed)
         return
       setPaths(stored)
-      if (stored === null) {
+      if (stored === null || !isAbsoluteEntryPath(stored.gatewayEntry) || !isAbsoluteEntryPath(stored.ceciliaEntry)) {
         setPhase("needs-setup")
         return
       }

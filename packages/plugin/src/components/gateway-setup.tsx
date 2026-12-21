@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import type { GatewayPaths } from "../lib/types"
 import { Button, Field, Flex, Input, Panel, Text } from "@iotabox/ui"
 import { useState } from "react"
+import { isAbsoluteEntryPath } from "../lib/gateway-process"
 
 export function GatewaySetup({ initial, error, onSubmit }: Readonly<{
   initial: GatewayPaths | null
@@ -19,7 +20,11 @@ export function GatewaySetup({ initial, error, onSubmit }: Readonly<{
       ceciliaEntry: ceciliaEntry.trim(),
     }
     if (next.gatewayEntry === "" || next.ceciliaEntry === "") {
-      setLocalError("请填写两个入口的绝对路径")
+      setLocalError("请填写两个入口的完整绝对路径")
+      return
+    }
+    if (!isAbsoluteEntryPath(next.gatewayEntry) || !isAbsoluteEntryPath(next.ceciliaEntry)) {
+      setLocalError("请填写完整绝对路径, 例如 C:/Users/<用户名>/iotabox-plugin-cecilia/packages/gateway/release/gateway/index.mjs")
       return
     }
     setBusy(true)
@@ -49,7 +54,7 @@ export function GatewaySetup({ initial, error, onSubmit }: Readonly<{
             id="qq-gateway-entry"
             value={gatewayEntry}
             mono
-            placeholder="C:\...\packages\gateway\release\gateway\index.mjs"
+            placeholder="C:/Users/you/iotabox-plugin-cecilia/packages/gateway/release/gateway/index.mjs"
             onChange={setGatewayEntry}
           />
         </Field>
@@ -62,7 +67,7 @@ export function GatewaySetup({ initial, error, onSubmit }: Readonly<{
             id="qq-cecilia-entry"
             value={ceciliaEntry}
             mono
-            placeholder="C:\...\packages\gateway\release\cecilia-server\index.mjs"
+            placeholder="C:/Users/you/iotabox-plugin-cecilia/packages/gateway/release/cecilia-server/index.mjs"
             onChange={setCeciliaEntry}
           />
         </Field>

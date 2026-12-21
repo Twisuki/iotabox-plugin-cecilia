@@ -8,6 +8,11 @@ const SESSION_KEY = "gateway.session"
 const READY_TIMEOUT_MS = 20_000
 const STDERR_TAIL_LIMIT = 20
 const HEALTH_MAX_BYTES = 64 * 1024
+const ABSOLUTE_PATH = /^(?:[A-Za-z]:[\\/]|\\\\|\/)/u
+
+export function isAbsoluteEntryPath(value: string): boolean {
+  return ABSOLUTE_PATH.test(value.trim())
+}
 
 function isGatewayPaths(value: unknown): value is GatewayPaths {
   if (typeof value !== "object" || value === null)
@@ -103,6 +108,8 @@ export async function isGatewayAlive(ctx: Context, session: GatewaySession): Pro
 }
 
 async function spawnGateway(ctx: Context, paths: GatewayPaths, onLog?: (line: string) => void, signal?: AbortSignal): Promise<GatewaySession> {
+  if (!isAbsoluteEntryPath(paths.gatewayEntry) || !isAbsoluteEntryPath(paths.ceciliaEntry))
+    throw new Error("gateway 入口与 cecilia-server 入口需要是完整绝对路径, 不要使用 ... 省略")
   const nodePath = await ctx.process.which("node")
   if (nodePath === null)
     throw new Error("未找到 node, 请先安装 Node 24")

@@ -43,4 +43,11 @@ pnpm --filter @iotabox-plugin-cecilia/plugin build
 ```
 
 产物在 `packages/plugin/dist/` (`manifest.json`, `index.js`, `index.css`), 可在 iotabox 插件管理中导入该目录.
-首次打开插件时填写 gateway 入口与 cecilia-server 入口的绝对路径 (指向 `packages/gateway/release/...`), 插件会用 Node 24 拉起 gateway 并自动复用已有实例.
+首次打开插件时填写 gateway 入口与 cecilia-server 入口的完整绝对路径 (不要写 `...` 省略), 例如:
+
+```text
+C:/Users/<用户名>/iotabox-plugin-cecilia/packages/gateway/release/gateway/index.mjs
+C:/Users/<用户名>/iotabox-plugin-cecilia/packages/gateway/release/cecilia-server/index.mjs
+```
+
+插件会用 Node 24 拉起 gateway 并自动复用已有实例.
