@@ -2,7 +2,7 @@ export type JsonValue = null | boolean | number | string | JsonValue[] | { [key:
 
 export type GatewayTarget = "gateway" | "control" | "core"
 
-export type GatewayEventChannel = "control" | "updates" | "gateway"
+export type GatewayEventChannel = "control" | "updates" | "gateway" | "upload"
 
 export interface GatewayRequest {
   id: number

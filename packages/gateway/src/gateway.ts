@@ -6,6 +6,7 @@ import type { GatewayConfig } from "./config"
 import type { GatewayLogger } from "./logger"
 import { h2ControlStatePath } from "./cecilia/control"
 import { CeciliaConnection } from "./connection"
+import { MediaService } from "./media/service"
 import { removeReadyRecord, writeReadyRecord } from "./ready"
 import { EventBus } from "./server/events"
 import { createGatewayHttpServer } from "./server/http"
@@ -44,11 +45,20 @@ export class Gateway {
           .catch(() => undefined)
       },
     })
+    const media = new MediaService({
+      dataDir: config.dataDir,
+      connection: this.connection,
+      logger,
+      emit: (channel, frame) => {
+        this.bus.emit(channel, frame)
+      },
+    })
     this.httpServer = createGatewayHttpServer({
       token: config.token,
       version: config.appVersion,
       logger,
       hub: this.hub,
+      media,
     })
     this.bus.subscribe((channel, frame) => {
       if (channel === "gateway" && this.readyInfo !== null)

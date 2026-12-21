@@ -1,6 +1,7 @@
 import type { IncomingMessage, Server, ServerResponse } from "node:http"
 import type { Duplex } from "node:stream"
 import type { GatewayLogger } from "../logger"
+import type { MediaService } from "../media/service"
 import type { GatewayWsHub } from "./ws"
 import { Buffer } from "node:buffer"
 import { createHash, timingSafeEqual } from "node:crypto"
@@ -11,14 +12,15 @@ export interface GatewayHttpOptions {
   version: string
   logger: GatewayLogger
   hub: GatewayWsHub
+  media: MediaService
 }
 
-function requestPath(rawUrl: string | undefined): string {
+function parseUrl(rawUrl: string | undefined): URL {
   try {
-    return new URL(rawUrl ?? "/", "http://127.0.0.1").pathname
+    return new URL(rawUrl ?? "/", "http://127.0.0.1")
   }
   catch {
-    return "/"
+    return new URL("http://127.0.0.1/")
   }
 }
 
@@ -56,17 +58,34 @@ export function createGatewayHttpServer(options: GatewayHttpOptions): Server {
       sendJson(response, 401, { error: "Unauthorized" })
       return
     }
-    const path = requestPath(request.url)
-    if (request.method === "GET" && path === "/health") {
+    const url = parseUrl(request.url)
+    if (request.method === "GET" && url.pathname === "/health") {
       sendJson(response, 200, { ok: true, version: options.version, mode: "gateway" })
+      return
+    }
+    if (url.pathname.startsWith("/media/") || url.pathname === "/files" || url.pathname === "/upload") {
+      void options.media.handle(request, response, url)
+        .then((handled) => {
+          if (!handled)
+            sendJson(response, 404, { error: "Not Found" })
+        })
+        .catch((error: unknown) => {
+          options.logger.warn("http", "media handler failed", error instanceof Error
+            ? error.message
+            : String(error))
+          if (!response.headersSent)
+            sendJson(response, 500, { error: "Internal Server Error" })
+          else
+            response.destroy()
+        })
       return
     }
     sendJson(response, 404, { error: "Not Found" })
   })
 
   server.on("upgrade", (request, socket, head) => {
-    const path = requestPath(request.url)
-    if (path !== "/ws") {
+    const url = parseUrl(request.url)
+    if (url.pathname !== "/ws") {
       rejectUpgrade(socket, 404, "Not Found")
       return
     }

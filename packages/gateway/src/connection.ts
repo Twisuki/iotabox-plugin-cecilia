@@ -1,4 +1,5 @@
 import type { GatewayEventChannel } from "@iotabox-plugin-cecilia/shared"
+import type { CeciliaSubscriptionHandlers } from "./cecilia/client"
 import type { ControlResponse, ControlStateSnapshot } from "./cecilia/control"
 import type { H2ClientLogger } from "./cecilia/h2-client"
 import type { H2CallResponse, H2HealthResponse } from "./cecilia/h2-protocol"
@@ -158,6 +159,11 @@ export class CeciliaConnection {
     catch (error) {
       throw mapTransportError(error)
     }
+  }
+
+  subscribeCore(path: string, input: unknown, handlers: CeciliaSubscriptionHandlers): () => void {
+    const client = this.requireClient()
+    return client.subscribe(path, input, handlers)
   }
 
   async coreCall(type: "query" | "mutation", path: string, input?: unknown): Promise<unknown> {
